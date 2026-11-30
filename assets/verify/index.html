@@ -46,7 +46,7 @@
     </div>
 
     <div id="hint" class="note" style="margin-top:14px;">
-      Mẹo: Có thể mở thẳng bằng link dạng <code>/verify/?code=VC-2026-0001</code>
+      Mẹo: Có thể mở thẳng bằng link dạng <code>/verify/?code=VC-2026-0001</code> hoặc quét QR dẫn tới <code>/v/VC-...</code>
     </div>
 
     <p style="margin-top:18px;">
@@ -198,19 +198,23 @@
     }
 
     function extractCode(text) {
-      // QR có thể là code hoặc URL
+      // QR: raw VC-… code, /verify/?code=, or /v/VC-…
       const s = (text || "").trim();
       if (!s) return "";
+      if (/^VC-\d{4}-\d{4,}$/i.test(s)) return s.toUpperCase();
       try {
         if (s.startsWith("http")) {
           const u = new URL(s);
-          const c = (u.searchParams.get("code") || "").trim();
-          return c || s;
+          const qp = (u.searchParams.get("code") || "").trim();
+          if (qp) return qp.toUpperCase();
+          const parts = u.pathname.split("/").filter(Boolean);
+          if (parts.length >= 2 && parts[0].toLowerCase() === "v") {
+            return String(parts[1] || "").trim().toUpperCase();
+          }
+          return "";
         }
-        return s;
-      } catch {
-        return s;
-      }
+      } catch {}
+      return "";
     }
 
     function tick() {

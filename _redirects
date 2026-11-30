@@ -1,0 +1,4 @@
+/assets/verify /verify 301
+/assets/verify/ /verify/ 301
+/assets/verify/issue /issue 301
+/assets/verify/issue/ /issue/ 301
